@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sagar Tedlapu | Cybersecurity Analyst</title>
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;500;700&family=Fira+Code:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Refined Palette */
+            --neon-green: #00ff41;
+            --neon-cyan: #00e5ff;
+            --alert-red: #ff3333; 
+            --dark-bg: #050505;
+            --terminal-bg: rgba(12, 14, 18, 0.95);
+            --panel-bg: rgba(0, 255, 65, 0.03);
+            --border-color: rgba(0, 255, 65, 0.2);
+            --text-main: #e0e0e0;
+            --text-dim: #a0a0a0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Share Tech Mono', 'Fira Code', monospace;
+            cursor: crosshair;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            overflow-x: hidden;
+            overflow-y: auto; 
+            line-height: 1.6;
+        }
+
+        /* --- Refined Scrollbar --- */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #080808; }
+        ::-webkit-scrollbar-thumb { 
+            background: #333; 
+            border-radius: 4px;
+            border: 1px solid #000; 
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--alert-red); }
+
+        /* --- Background Effects --- */
+        #matrix-canvas {
+            position: fixed;
+            top: 0; left: 0;
+            z-index: -1;
+            opacity: 0.12; /* Subtle background */
+        }
+
+        #three-container {
+            position: fixed;
+            top: 0; right: 0; width: 100%; height: 100%;
+            z-index: 10;
+            pointer-events: none; 
+        }
+
+        /* --- Hero Section --- */
+        #hero-overlay {
+            position: absolute;
+            top: 50%;
+            left: 35%; /* Shifted left to make room for model on right */
+            transform: translate(-50%, -50%);
+            text-align: left; /* Align text left */
+            z-index: 20;
+            transition: opacity 0.8s ease;
+            width: 60%; 
+            max-width: 800px;
+        }
+
+        .glitch-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0px rgba(255, 0, 255, 0.7), -2px -2px 0px rgba(0, 255, 255, 0.7);
+            animation: glitch 2s infinite alternate;
+        }
+
+        @keyframes glitch {
+            0% { text-shadow: 2px 2px 0px #ff00ff, -2px -2px 0px #00ffff; }
+            100% { text-shadow: -2px -2px 0px #ff00ff, 2px 2px 0px #00ffff; }
+        }
+
+        .typing-container {
+            font-size: 1.1rem;
+            color: var(--neon-cyan);
+            min-height: 1.5em;
+            border-right: 2px solid var(--neon-cyan);
+            animation: blink 0.8s step-end infinite;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .cert-text {
+            font-size: 1rem;
+            color: var(--neon-green);
+            margin-bottom: 30px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        @keyframes blink { 50% { border-color: transparent; } }
+
+        .access-btn {
+            padding: 14px 35px;
+            background: transparent;
+            border: 1px solid var(--neon-green);
+            color: var(--neon-green);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            pointer-events: auto;
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
+
+        .access-btn:hover {
+            background: rgba(0, 255, 65, 0.1);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Social Icons in Hero - UPDATED for better visibility */
+        .hero-socials {
+            margin-top: 25px;
+            display: flex;
+            justify-content: flex-start; /* Align with text */
+            gap: 25px; /* Increased gap */
+        }
+        
+        .hero-socials a {
+            color: #ffffff; /* Make them bright white/light grey by default */
+            font-size: 2rem; /* Increased size */
+            transition: color 0.3s, transform 0.3s, text-shadow 0.3s;
+            text-decoration: none;
+        }
+        
+        .hero-socials a:hover {
+            color: var(--neon-cyan);
+            transform: scale(1.15);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* --- Terminal Interface --- */
+        #main-terminal {
+            position: fixed;
+            bottom: -120%; 
+            left: 5%;
+            width: 55%; 
+            height: 75vh;
+            background: var(--terminal-bg);
+            border: 1px solid var(--border-color);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            transition: bottom 1.2s cubic-bezier(0.19, 1, 0.22, 1), height 0.5s ease, width 0.5s ease;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(12px);
+            border-radius: 4px;
+        }
+
+        #main-terminal.active { bottom: 12vh; }
+        
+        #main-terminal.maximized {
+            height: 90vh;
+            bottom: 5vh;
+            width: 90%;
+            left: 5%;
+        }
+        
+        #main-terminal.minimized {
+            height: 42px; 
+            bottom: 0;
+            border-bottom: none;
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .window-controls {
+            position: absolute;
+            top: 12px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 200;
+        }
+
+        .win-btn {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            color: transparent; 
+            transition: all 0.2s;
+            padding: 0;
+        }
+        
+        .win-btn:hover { color: rgba(0,0,0,0.6); transform: scale(1.1); }
+        .win-close { background-color: #ff5f56; }
+        .win-minimize { background-color: #ffbd2e; }
+        .win-maximize { background-color: #27c93f; }
+
+        .terminal-info {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-dim);
+            font-family: 'Fira Code', monospace;
+            padding-right: 80px; 
+        }
+
+        .terminal-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid #444; 
+            color: #888; 
+            padding: 6px 16px;
+            font-family: 'Fira Code', sans-serif;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            pointer-events: auto;
+            border-radius: 2px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--alert-red);
+            color: var(--alert-red);
+        }
+
+        .tab-btn.active {
+            background: rgba(255, 51, 51, 0.1);
+            border-color: var(--alert-red);
+            color: var(--alert-red);
+            font-weight: 600;
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.2);
+        }
+
+        .terminal-body {
+            padding: 25px;
+            overflow-y: auto;
+            flex-grow: 1;
+            font-size: 0.95rem;
+        }
+
+        .prompt { color: var(--alert-red); margin-right: 10px; font-weight: 600; }
+        .command { color: #fff; font-weight: 500; }
+        
+        .output { 
+            color: var(--text-main); 
+            margin: 15px 0 40px 0; 
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .h-card {
+            background: var(--panel-bg);
+            border-left: 3px solid var(--neon-green);
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .h-card:hover {
+            background: rgba(0, 255, 65, 0.08);
+            box-shadow: 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        .h-title {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-cyan);
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .h-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 12px;
+        }
+
+        .skill-tag {
+            background: rgba(0, 229, 255, 0.05);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            padding: 8px 5px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+        .skill-tag:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(0, 229, 255, 0.15);
+        }
+
+        .exp-row {
+            margin-bottom: 20px;
+            padding-left: 10px;
+        }
+        .exp-role { color: #fff; font-weight: 600; font-size: 1rem; margin-bottom: 2px; }
+        .exp-date { color: var(--alert-red); font-size: 0.8rem; margin-bottom: 8px; font-family: 'Fira Code', monospace; }
+        .exp-desc { color: var(--text-dim); font-size: 0.9rem; line-height: 1.5; }
+
+        .stat-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.1);
+            margin-top: 5px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        .stat-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-dim), var(--neon-green));
+        }
+        
+        .stat-fill-blue {
+            height: 100%;
+            background: var(--neon-cyan);
+        }
+
+        .hidden { display: none; }
+
+        /* --- Scroll Logic --- */
+        #content-wrapper {
+            position: relative;
+            z-index: 50;
+            display: none;
+        }
+        .section-marker { 
+            height: 100vh; 
+            pointer-events: none; 
+            visibility: hidden;
+        }
+        
+        /* --- Fallback / Final.html Styles (Injected) --- */
+        #fallback-content {
+            display: none;
+            position: relative;
+            z-index: 100;
+            background: var(--dark-bg);
+            width: 100%;
+            min-height: 100vh;
+            padding: 60px 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        /* Links inside content */
+        .content-link {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--neon-cyan);
+            transition: all 0.3s ease;
+        }
+        .content-link:hover {
+            color: #fff;
+            border-bottom-style: solid;
+            text-shadow: 0 0 5px var(--neon-cyan);
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix-canvas"></canvas>
+    <div id="three-container"></div>
+
+    <div id="hero-overlay">
+        <div class="glitch-text" data-text="SAGAR TEDLAPU">SAGAR TEDLAPU</div>
+        <div class="typing-container" id="hero-typing"></div>
+        <div class="cert-text">certified in CCEP | CEH v13</div>
+        <br>
+        <button class="access-btn" onclick="startSequence()">Initialize System</button>
+        
+        <div class="hero-socials">
+            <a href="https://linkedin.com/in/sagar-tedlapu-346106239" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+            <a onclick="window.location.href='mailto:sujithsagar75@gmail.com'" title="Email"><i class="fas fa-envelope"></i></a>
+            <a onclick="window.open('https://github.com/sujith-ship', '_blank')" title="GitHub"><i class="fab fa-github"></i></a>
+        </div>
+    </div>
+
+    <!-- RICH HTML DATA STORE -->
+    <div id="data-store" class="hidden">
+        
+        <div id="about-me">
+            <div class="h-card">
+                <div class="h-title"><i class="fas fa-user-secret"></i> PROFILE</div>
+                <p><strong>NAME:</strong> Sagar Tedlapu</p>
+                <p><strong>ROLE:</strong> Aspiring Penetration Tester & SOC Analyst</p>
+                <p style="margin-top: 10px; color: var(--text-dim);">
+                    Passionate about securing digital frontiers through offensive and defensive mastery. 
+                    Specialized in identifying vulnerabilities and reinforcing critical systems.
+                </p>
+            </div>
+            <div class="h-card" style="border-left-color: var(--neon-cyan);">
+                <div class="h-title"><i class="fas fa-graduation-cap"></i> EDUCATION</div>
+                <div class="exp-row">
+                    <div class="exp-role">GITAM University</div>
+                    <div class="exp-date">2025 | B.Tech Computer Science (Cybersecurity)</div>
+                    <div class="exp-desc">CGPA: 7.01</div>
+                </div>
+            </div>
+            <!-- Added Achievements -->
+            <div class="h-card" style="border-left-color: #ff00ff;">
+                <div class="h-title"><i class="fas fa-trophy"></i> ACHIEVEMENTS</div>
+                <ul style="list-style: none; padding-left: 0; line-height: 1.8;">
+                    <li><i class="fas fa-star" style="color: #ff00ff; margin-right: 8px;"></i> Commended by the Cybercrime Unit for improving investigation speed through process automation.</li>
+                    <li><i class="fas fa-star" style="color: #ff00ff; margin-right: 8px;"></i> Created cybersecurity tools adopted for academic and professional training purposes.</li>
+                    <li><i class="fas fa-star" style="color: #ff00ff; margin-right: 8px;"></i> Presented the project "Data Exfiltration Detection System" at the GITAM University Tech Expo 2024.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="skills-and-tools">
+            <div class="h-card">
+                <div class="h-title"><i class="fas fa-terminal"></i> TECHNICAL ARSENAL</div>
+                <div class="h-grid">
+                    <div class="skill-tag">Python & Bash</div>
+                    <div class="skill-tag">Burp Suite</div>
+                    <div class="skill-tag">Metasploit</div>
+                    <div class="skill-tag">Wireshark</div>
+                    <div class="skill-tag">Nmap & SQLMap</div>
+                    <div class="skill-tag">Splunk (SIEM)</div>
+                    <div class="skill-tag">Digital Forensics</div>
+                    <div class="skill-tag">Malware Analysis</div>
+                </div>
+            </div>
+            <div class="h-card">
+                <div class="h-title"><i class="fas fa-chart-bar"></i> PROFICIENCY</div>
+                <div style="margin-bottom:12px">
+                    <span style="font-size:0.85rem">Linux</span>
+                    <div class="stat-bar"><div class="stat-fill" style="width:80%"></div></div>
+                </div>
+                <div style="margin-bottom:12px">
+                    <span style="font-size:0.85rem">Networking</span>
+                    <div class="stat-bar"><div class="stat-fill" style="width:80%"></div></div>
+                </div>
+                <div style="margin-bottom:12px">
+                    <span style="font-size:0.85rem">Penetration Testing</span>
+                    <div class="stat-bar"><div class="stat-fill-blue" style="width:75%"></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="experience">
+            <div class="h-card">
+                <div class="h-title"><i class="fas fa-briefcase"></i> INTERNSHIP EXPERIENCE</div>
+                
+                <div class="exp-row">
+                    <div class="exp-role">CYBERCRIME INTERN <a href="https://www.linkedin.com/posts/sagar-tedlapu-346106239_cybersecurity-digitalforensics-cybercrimeinvestigation-activity-7349308025838391299-k2Ev?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAADtIRmYBmn2_oYnSLh_VA906owh-5AtVCSw" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[Verify]</a></div>
+                    <div class="exp-date">Cybercrime Investigation Unit, Vizag | May 2025 - Aug 2025</div>
+                    <div class="exp-desc">
+                        • Conducted forensic imaging and metadata recovery for 15+ cases.<br>
+                        • Automated reporting processes using Python, reducing time by 30%.<br>
+                        • Handled digital evidence maintaining strict Chain of Custody.
+                    </div>
+                </div>
+
+                <div class="exp-row">
+                    <div class="exp-role">CYBERSECURITY INTERN <a href="https://www.linkedin.com/posts/sagar-tedlapu-346106239_nfc-datasecurity-networking-activity-7218167980445040640-_aXQ?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAADtIRmYBmn2_oYnSLh_VA906owh-5AtVCSw" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[Verify]</a></div>
+                    <div class="exp-date">Nuclear Fuel Complex, Hyderabad | May 2024 - June 2024</div>
+                    <div class="exp-desc">
+                        • Developed Data Exfiltration Detection System using Libpcap & MySQL.<br>
+                        • Analyzed network traffic to identify anomalies.<br>
+                        • Improved detection accuracy by 25%.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="project">
+            <div class="h-card" style="border-left-color: var(--neon-cyan);">
+                <div class="h-title"><i class="fas fa-code-branch"></i> DEPLOYED PROJECTS</div>
+                
+                <div class="exp-row">
+                    <div class="exp-role">sujith-ship/DDOS-Detection-Script <a href="https://github.com/sujith-ship/DDOS-Detection-Script" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a></div>
+                    <div class="exp-desc">Network flow analytics tool for isolating Denial of Service patterns and mitigating attacks.</div>
+                </div>
+
+                <div class="exp-row">
+                    <div class="exp-role">sujith-ship/Penetration-Testing-Toolkit <a href="https://github.com/sujith-ship/Penetration-Testing-Toolkit-" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a></div>
+                    <div class="exp-desc">Developed modular scanning, exploit validation, and automated reporting utilities in Python.</div>
+                </div>
+
+                <div class="exp-row">
+                    <div class="exp-role">sujith-ship/third-party-apps-finder <a href="https://github.com/sujith-ship/third-party-apps-finder" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a></div>
+                    <div class="exp-desc">Automated Android app permission review and threat classification using ADB.</div>
+                </div>
+
+                <div class="exp-row">
+                    <div class="exp-role">sujith-ship/Data-Exfiltration-Detection-System <a href="https://github.com/sujith-ship/Data-Exfiltration-Detection-System" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a></div>
+                    <div class="exp-desc">Real-time packet capture and alert platform designed to prevent unauthorized data transfer.</div>
+                </div>
+
+                <div class="exp-row">
+                    <div class="exp-role">sujith-ship/IFSC-Code-Details-Fetcher-with-Filtering <a href="https://github.com/sujith-ship/IFSC-Code-Details-Fetcher-with-Filtering" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a></div>
+                    <div class="exp-desc">Utility for filtering and fetching bank details, supporting financial investigations.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="certifications">
+            <div class="h-card">
+                <div class="h-title"><i class="fas fa-certificate"></i> CREDENTIALS</div>
+                <ul style="list-style:none; line-height: 2;">
+                    <li><i class="fas fa-check-circle" style="color:var(--neon-green); margin-right:8px;"></i> Certified Cyber Security Educator Professional <a href="https://www.linkedin.com/posts/sagar-tedlapu-346106239_exam-completion-certified-cybersecurity-activity-7397193005079748609-C-P5?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAADtIRmYBmn2_oYnSLh_VA906owh-5AtVCSw" class="content-link" style="font-size:0.8em; margin-left:5px;" target="_blank">[Verify]</a></li>
+                    <li><i class="fas fa-check-circle" style="color:var(--neon-green); margin-right:8px;"></i> Digital Forensics & Evidence Analysis (CIU) <a href="https://www.linkedin.com/posts/sagar-tedlapu-346106239_cybersecurity-digitalforensics-cybercrimeinvestigation-activity-7349308025838391299-k2Ev?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAADtIRmYBmn2_oYnSLh_VA906owh-5AtVCSw" class="content-link" style="font-size:0.8em; margin-left:5px;" target="_blank">[Verify]</a></li>
+                    <li><i class="fas fa-check-circle" style="color:var(--neon-green); margin-right:8px;"></i> Network Security & Intrusion Detection (NFC) <a href="https://www.linkedin.com/posts/sagar-tedlapu-346106239_nfc-datasecurity-networking-activity-7218167980445040640-_aXQ?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAADtIRmYBmn2_oYnSLh_VA906owh-5AtVCSw" class="content-link" style="font-size:0.8em; margin-left:5px;" target="_blank">[Verify]</a></li>
+                    <li><i class="fas fa-check-circle" style="color:var(--neon-green); margin-right:8px;"></i> Microsoft Student SOC Foundations <a href="https://www.linkedin.com/posts/sagar-tedlapu-346106239_microsoft-studentsoc-cybersecurity-activity-7407715959710441473-_8We?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAADtIRmYBmn2_oYnSLh_VA906owh-5AtVCSw" class="content-link" style="font-size:0.8em; margin-left:5px;" target="_blank">[Verify]</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="contact-me">
+            <div class="h-card" style="border-left-color: var(--alert-red); text-align: center; padding: 40px;">
+                <div class="h-title" style="color: var(--alert-red); justify-content: center;">ESTABLISH CONNECTION</div>
+                <p style="font-size:1.1rem; margin: 20px 0; color: #fff;">Incoming Transmission...</p>
+                
+                <div style="display:inline-block; text-align:left; color: var(--text-main); font-size: 1rem; line-height: 2;">
+                    <p><a onclick="window.location.href='mailto:sujithsagar75@gmail.com'" class="content-link" style="color:inherit; cursor:pointer;"><i class="fas fa-envelope" style="width:25px; color:var(--alert-red)"></i> sujithsagar75@gmail.com</a></p>
+                    <p><i class="fas fa-phone" style="width:25px; color:var(--alert-red)"></i> +91 96403 07874</p>
+                    <p><a href="https://linkedin.com/in/sagar-tedlapu-346106239" target="_blank" class="content-link" style="color:inherit;"><i class="fab fa-linkedin" style="width:25px; color:var(--alert-red)"></i> linkedin.com/in/sagar-tedlapu</a></p>
+                    <p><i class="fas fa-map-marker-alt" style="width:25px; color:var(--alert-red)"></i> Visakhapatnam, India</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN TERMINAL WINDOW -->
+    <div id="main-terminal">
+        <div class="terminal-header">
+            <!-- Window Controls with Symbols -->
+            <div class="window-controls">
+                <button class="win-btn win-close" onclick="closeTerminal()" title="Close">&#10005;</button> <!-- X Symbol -->
+                <button class="win-btn win-minimize" onclick="minimizeTerminal()" title="Minimize">&#8722;</button> <!-- Minus Symbol -->
+                <button class="win-btn win-maximize" onclick="maximizeTerminal()" title="Maximize">&#9633;</button> <!-- Square Symbol -->
+            </div>
+
+            <div class="terminal-info">
+                <span>root@sagar-tedlapu:~#</span>
+                <span>SECURE_SHELL_V2</span>
+            </div>
+            <div class="terminal-tabs">
+                <button class="tab-btn" id="tab-about-me" onclick="manualCommand('about me.txt')">About</button>
+                <button class="tab-btn" id="tab-skills-and-tools" onclick="manualCommand('skills-and-tools.txt')">Skills</button>
+                <button class="tab-btn" id="tab-experience" onclick="manualCommand('experience.txt')">Experience</button>
+                <button class="tab-btn" id="tab-project" onclick="manualCommand('project.txt')">Projects</button>
+                <button class="tab-btn" id="tab-certifications" onclick="manualCommand('certifications.txt')">Certifications</button>
+                <button class="tab-btn" id="tab-contact-me" onclick="manualCommand('contact-me.txt')">Contact</button>
+            </div>
+        </div>
+        <div class="terminal-body" id="terminal-content">
+            <div id="initial-load">
+                <span class="prompt">MARIO$:</span><span class="command">./init_portfolio.sh</span>
+                <div class="output" style="margin-bottom: 20px;">
+                    <p>[OK] Mounting filesystem...</p>
+                    <p>[OK] Bypassing firewalls...</p>
+                    <p>[OK] Access granted.</p>
+                    <br>
+                    <p style="color:var(--neon-green)">Welcome, User.</p> 
+                    <p>Select a tab or scroll to navigate.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scroll Triggers -->
+    <div id="content-wrapper">
+        <div style="height: 50vh;"></div>
+        <div class="section-marker" data-cmd="about me.txt"></div>
+        <div class="section-marker" data-cmd="skills-and-tools.txt"></div>
+        <div class="section-marker" data-cmd="experience.txt"></div>
+        <div class="section-marker" data-cmd="project.txt"></div>
+        <div class="section-marker" data-cmd="certifications.txt"></div>
+        <div class="section-marker" data-cmd="contact-me.txt"></div>
+        <div style="height: 50vh;"></div>
+    </div>
+
+    <!-- Fallback Content Container -->
+    <div id="fallback-content">
+        <!-- Content injected dynamically from final.html logic if user scrolls without init -->
+    </div>
+
+    <script>
+        /* --- Matrix Background --- */
+        const canvas = document.getElementById('matrix-canvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const chars = "0101010101XYZA";
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+
+            function drawMatrix() {
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#00ff41'; // Bright green for clarity
+                ctx.font = fontSize + 'px monospace';
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars.charAt(Math.floor(Math.random() * chars.length));
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    drops[i]++;
+                }
+            }
+            setInterval(drawMatrix, 40);
+        }
+
+        /* --- Typewriter Effect --- */
+        const heroText = "Cyber Security Enthusiasts — Offensive and Defensive Security — Threat Analysis and Forensics";
+        let heroIdx = 0;
+        function typeHero() {
+            const el = document.getElementById('hero-typing');
+            if (el && heroIdx < heroText.length) {
+                el.innerHTML += heroText.charAt(heroIdx);
+                heroIdx++;
+                setTimeout(typeHero, 50);
+            }
+        }
+
+        /* --- Three.js Logic --- */
+        let scene, camera, renderer;
+        let laptopGroup, mobileGroup;
+        let activeModel = null;
+        const container = document.getElementById('three-container');
+
+        // Textures
+        function createUbuntuTexture() {
+            const size = 512;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#772953'); 
+            gradient.addColorStop(1, '#E95420'); 
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, size, size);
+            ctx.fillStyle = "#111";
+            ctx.fillRect(0, 0, size, 25);
+            ctx.fillStyle = "#fff";
+            ctx.font = "12px sans-serif";
+            ctx.fillText("Activities", 10, 18);
+            ctx.fillText("Oct 25 10:42", size/2 - 30, 18);
+            ctx.fillStyle = "rgba(0,0,0,0.4)";
+            ctx.fillRect(0, 25, 40, size - 25);
+            for(let i=0; i<5; i++) {
+                ctx.fillStyle = "#E95420";
+                ctx.beginPath();
+                ctx.arc(20, 50 + (i*40), 8, 0, Math.PI*2);
+                ctx.fill();
+            }
+            const termX = 60, termY = 80, termW = size - 100, termH = size - 160;
+            ctx.fillStyle = "#333";
+            ctx.fillRect(termX, termY, termW, 30);
+            ctx.fillStyle = "#ccc";
+            ctx.font = "14px monospace";
+            ctx.fillText("user@ubuntu:~", termX + 10, termY + 20);
+            ctx.fillStyle = "#ff5f56"; 
+            ctx.beginPath(); ctx.arc(termX + termW - 20, termY + 15, 6, 0, Math.PI*2); ctx.fill();
+            ctx.fillStyle = "rgba(48, 10, 36, 0.95)"; 
+            ctx.fillRect(termX, termY + 30, termW, termH);
+            ctx.fillStyle = "#00ff41"; 
+            ctx.font = "bold 18px monospace";
+            ctx.fillText("user@ubuntu:~$ ./portfolio", termX + 15, termY + 60);
+            ctx.fillStyle = "#fff";
+            ctx.font = "16px monospace";
+            ctx.fillText("> Initializing...", termX + 15, termY + 90);
+            ctx.fillText("> Loading Assets...", termX + 15, termY + 115);
+            ctx.fillText("> Ready.", termX + 15, termY + 140);
+            ctx.fillStyle = "#00ff41";
+            ctx.fillRect(termX + 15, termY + 155, 10, 18);
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function createCallTexture() {
+            const w = 256;
+            const h = 512;
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            const gradient = ctx.createLinearGradient(0, 0, 0, h);
+            gradient.addColorStop(0, '#1a1a1a'); 
+            gradient.addColorStop(1, '#000000'); 
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, w, h);
+            ctx.beginPath();
+            ctx.arc(w/2, h/3, 50, 0, Math.PI*2);
+            ctx.fillStyle = "#444";
+            ctx.fill();
+            ctx.beginPath(); ctx.arc(w/2, h/3 - 10, 20, 0, Math.PI*2); ctx.fillStyle = "#fff"; ctx.fill();
+            ctx.beginPath(); ctx.arc(w/2, h/3 + 50, 35, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = "#fff";
+            ctx.textAlign = "center";
+            ctx.font = "20px sans-serif";
+            ctx.fillText("Incoming Call...", w/2, h/2);
+            ctx.font = "bold 22px sans-serif";
+            ctx.fillText("+91 96403", w/2, h/2 + 35);
+            ctx.fillText("07874", w/2, h/2 + 60);
+            ctx.beginPath(); ctx.arc(w/2 - 60, h - 80, 30, 0, Math.PI*2);
+            ctx.fillStyle = "#ff3333"; ctx.fill();
+            ctx.strokeStyle = "#fff"; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(w/2 - 70, h - 90); ctx.lineTo(w/2 - 50, h - 70); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(w/2 - 50, h - 90); ctx.lineTo(w/2 - 70, h - 70); ctx.stroke();
+            ctx.beginPath(); ctx.arc(w/2 + 60, h - 80, 30, 0, Math.PI*2);
+            ctx.fillStyle = "#33cc33"; ctx.fill();
+            ctx.beginPath(); ctx.arc(w/2 + 60, h - 80, 15, 0, Math.PI*2); ctx.strokeStyle = "#fff"; ctx.stroke();
+            return new THREE.CanvasTexture(canvas);
+        }
+
+        function init3D() {
+            if (!container) return;
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 0, 7); 
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            container.appendChild(renderer.domElement);
+            const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+            scene.add(ambient);
+            const spot = new THREE.SpotLight(0xffffff, 0.8);
+            spot.position.set(10, 10, 10);
+            scene.add(spot);
+            
+            // Laptop
+            laptopGroup = new THREE.Group();
+            const baseGeo = new THREE.BoxGeometry(3.2, 0.1, 2.2);
+            const baseMat = new THREE.MeshPhongMaterial({ color: 0xa0a0a0 }); 
+            const base = new THREE.Mesh(baseGeo, baseMat);
+            laptopGroup.add(base);
+            const lidGeo = new THREE.BoxGeometry(3.2, 2.2, 0.05);
+            const lidMat = new THREE.MeshPhongMaterial({ color: 0x111111 }); 
+            const lid = new THREE.Mesh(lidGeo, lidMat);
+            lid.position.set(0, 1.1, -1.1); 
+            lid.rotation.x = 0.15;
+            laptopGroup.add(lid);
+            const screenGeo = new THREE.PlaneGeometry(3.0, 2.0);
+            const screenMat = new THREE.MeshBasicMaterial({ map: createUbuntuTexture() });
+            const screen = new THREE.Mesh(screenGeo, screenMat);
+            screen.position.set(0, 1.1, -1.07); 
+            screen.rotation.x = 0.15; 
+            laptopGroup.add(screen);
+            const keyGeo = new THREE.PlaneGeometry(2.8, 1.0);
+            const keyMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const keys = new THREE.Mesh(keyGeo, keyMat);
+            keys.rotation.x = -Math.PI / 2;
+            keys.position.set(0, 0.06, 0.3); 
+            laptopGroup.add(keys);
+            const padGeo = new THREE.PlaneGeometry(1.0, 0.7);
+            const padMat = new THREE.MeshBasicMaterial({ color: 0x888888 });
+            const pad = new THREE.Mesh(padGeo, padMat);
+            pad.rotation.x = -Math.PI / 2;
+            pad.position.set(0, 0.06, 0.85);
+            laptopGroup.add(pad);
+            
+            // ADJUSTMENT: Set X position to 2.5 (less far right)
+            laptopGroup.position.set(2.5, -0.8, 0); 
+            laptopGroup.rotation.y = -0.5;
+            scene.add(laptopGroup);
+            activeModel = laptopGroup;
+
+            // Mobile
+            mobileGroup = new THREE.Group();
+            const phoneGeo = new THREE.BoxGeometry(1.0, 2.0, 0.1);
+            // Change color to grey
+            const phoneMat = new THREE.MeshPhongMaterial({ color: 0x666666, shininess: 100 });
+            const phone = new THREE.Mesh(phoneGeo, phoneMat);
+            mobileGroup.add(phone);
+            const phScreenGeo = new THREE.PlaneGeometry(0.9, 1.9);
+            const phScreenMat = new THREE.MeshBasicMaterial({ map: createCallTexture() });
+            const phScreen = new THREE.Mesh(phScreenGeo, phScreenMat);
+            phScreen.position.z = 0.06;
+            mobileGroup.add(phScreen);
+            const notchGeo = new THREE.PlaneGeometry(0.3, 0.05);
+            const notchMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+            const notch = new THREE.Mesh(notchGeo, notchMat);
+            notch.position.set(0, 0.9, 0.07);
+            mobileGroup.add(notch);
+            
+            // ADJUSTMENT: Set X position to 2.5 (less far right)
+            mobileGroup.position.set(2.5, -0.5, 0);
+            mobileGroup.visible = false;
+            scene.add(mobileGroup);
+
+            animate();
+        }
+
+        let targetRotationY = -0.5; // Rest state
+        let targetRotationX = 0;    // Rest state
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        window.addEventListener('mousemove', (e) => {
+            // Normalize mouse
+            mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            // Raycast
+            if (activeModel && camera) {
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects(activeModel.children, true);
+
+                if (intersects.length > 0) {
+                    // Hovering -> Interactive Rotation
+                    targetRotationY = mouse.x * 0.5; 
+                    targetRotationX = mouse.y * 0.3;
+                    document.body.style.cursor = 'move'; // Visual feedback
+                } else {
+                    // Not Hovering -> Return to Rest
+                    targetRotationY = -0.5;
+                    targetRotationX = 0;
+                    document.body.style.cursor = 'crosshair'; // Revert cursor
+                }
+            }
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = Date.now() * 0.005;
+            if (activeModel) {
+                activeModel.rotation.y += (targetRotationY - activeModel.rotation.y) * 0.05;
+                activeModel.rotation.x += (targetRotationX - activeModel.rotation.x) * 0.05;
+                if (activeModel === mobileGroup) {
+                    const isVibrating = Math.sin(time * 5) > 0;
+                    if (isVibrating) {
+                        const buzz = Math.sin(time * 80) * 0.002;
+                        // Center relative to 2.5
+                        activeModel.position.x = 2.5 + buzz;
+                    } else {
+                        activeModel.position.x = 2.5;
+                    }
+                    activeModel.position.y = -0.5; 
+                } else {
+                    activeModel.position.set(2.5, -0.8, 0);
+                }
+            }
+            if (renderer && scene && camera) {
+                renderer.render(scene, camera);
+            }
+        }
+
+        /* --- UI Logic --- */
+        let isAccessed = false;
+        let isFallbackMode = false;
+        let contactClickCount = 0; // Initialize contact click counter
+        const executedCmds = new Set();
+
+        function startSequence() {
+            if (isAccessed || isFallbackMode) return;
+            isAccessed = true;
+            document.getElementById('hero-overlay').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('hero-overlay').style.display = 'none';
+                document.getElementById('main-terminal').classList.add('active');
+                document.getElementById('content-wrapper').style.display = 'block';
+                
+                const targetZ = 5;
+                const startZ = camera.position.z;
+                let progress = 0;
+                function zoomAnim() {
+                    progress += 0.02;
+                    if (progress <= 1) {
+                        camera.position.z = startZ + (targetZ - startZ) * progress;
+                        requestAnimationFrame(zoomAnim);
+                    }
+                }
+                zoomAnim();
+            }, 500);
+        }
+
+        function handleSectionActive(cmd) {
+            if(!isAccessed || isFallbackMode) return;
+
+            const targetId = cmd.replace('.txt', '').replace(/ /g, '-');
+            const tabId = 'tab-' + targetId;
+
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            const activeTab = document.getElementById(tabId);
+            if(activeTab) activeTab.classList.add('active');
+
+            typeCommand(cmd, targetId);
+
+            if (targetId === 'contact-me') {
+                switchModel('mobile');
+            } else {
+                switchModel('laptop');
+            }
+        }
+
+        function manualCommand(cmd) {
+            const targetId = cmd.replace('.txt', '').replace(/ /g, '-');
+            
+            // Handle Contact Click Counting
+            if(targetId === 'contact-me') {
+                contactClickCount++;
+                const termContent = document.getElementById('terminal-content');
+                const line = document.createElement('div');
+                line.style.marginTop = "20px";
+                line.style.color = "var(--alert-red)";
+                line.innerHTML = `>> SYSTEM: Contact accessed [${contactClickCount}] times.`;
+                termContent.appendChild(line);
+                termContent.scrollTop = termContent.scrollHeight;
+            }
+
+            handleSectionActive(cmd);
+        }
+
+        function switchModel(type) {
+            if (type === 'mobile') {
+                laptopGroup.visible = false;
+                mobileGroup.visible = true;
+                activeModel = mobileGroup;
+            } else {
+                laptopGroup.visible = true;
+                mobileGroup.visible = false;
+                activeModel = laptopGroup;
+            }
+        }
+
+        async function typeCommand(cmd, outputId) {
+            const termContent = document.getElementById('terminal-content');
+            
+            const line = document.createElement('div');
+            line.style.marginTop = "20px";
+            line.innerHTML = `<span class="prompt">MARIO$:</span><span class="command" id="typing-${Date.now()}"></span>`;
+            termContent.appendChild(line);
+
+            const cmdText = `cat ${cmd}`;
+            const typingSpan = line.querySelector('.command');
+            
+            for (let i = 0; i < cmdText.length; i++) {
+                typingSpan.innerHTML += cmdText.charAt(i);
+                await new Promise(r => setTimeout(r, 30));
+            }
+
+            const outputContainer = document.getElementById(outputId);
+            if (outputContainer) {
+                const output = document.createElement('div');
+                output.className = 'output';
+                output.innerHTML = outputContainer.innerHTML;
+                termContent.appendChild(output);
+            }
+            termContent.scrollTop = termContent.scrollHeight;
+        }
+
+        /* --- Window Controls Logic --- */
+        function minimizeTerminal() {
+            const term = document.getElementById('main-terminal');
+            term.classList.toggle('minimized');
+            term.classList.remove('maximized');
+        }
+
+        function maximizeTerminal() {
+            const term = document.getElementById('main-terminal');
+            term.classList.toggle('maximized');
+            term.classList.remove('minimized');
+        }
+
+        function closeTerminal() {
+            location.reload(); // Reset the session
+        }
+
+        /* --- Fallback Trigger (Scroll without Init) --- */
+        const triggerFallbackMode = () => {
+            if (isAccessed || isFallbackMode) return;
+            isFallbackMode = true;
+
+            // Hide 3D UI
+            document.getElementById('three-container').style.display = 'none';
+            document.getElementById('hero-overlay').style.display = 'none';
+            document.getElementById('main-terminal').style.display = 'none';
+            document.getElementById('matrix-canvas').style.opacity = '0.05'; // Dim bg
+
+            // Inject Content
+            const fallbackContainer = document.getElementById('fallback-content');
+            fallbackContainer.style.display = 'block';
+            
+            // Construct Content based on Resume
+            fallbackContainer.innerHTML = `
+                <div style="max-width: 900px; margin: 0 auto; color: #e0e0e0; font-family: 'Share Tech Mono', monospace;">
+                    <div style="text-align: center; margin-bottom: 50px;">
+                        <h1 style="font-family: 'Orbitron', sans-serif; font-size: 3rem; color: #fff; text-shadow: 2px 2px #ff00ff, -2px -2px #00ffff;">SAGAR TEDLAPU</h1>
+                        <p style="color: var(--neon-green); font-size: 1.2rem; margin-top: 10px;">CYBERSECURITY ANALYST | PENETRATION TESTER</p>
+                    </div>
+                    
+                    <div class="h-card">
+                        <h2 class="h-title"><i class="fas fa-user-secret"></i> PROFESSIONAL SUMMARY</h2>
+                        <p>Aspiring Penetration Tester with hands-on internship experience in web application security, OWASP Top 10 vulnerabilities, and ethical hacking. Skilled in testing using Burp Suite, vulnerability assessment, and documenting security findings.</p>
+                    </div>
+                    
+                    <div class="h-card">
+                        <h2 class="h-title"><i class="fas fa-briefcase"></i> INTERNSHIP EXPERIENCE</h2>
+                        <div class="exp-row">
+                            <h3 style="color: #fff;">Cybercrime Intern | Cybercrime Investigation Unit <a href="https://www.linkedin.com/posts/sagar-tedlapu-346106239_cybersecurity-digitalforensics-cybercrimeinvestigation-activity-7349308025838391299-k2Ev?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAADtIRmYBmn2_oYnSLh_VA906owh-5AtVCSw" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[Verify]</a></h3>
+                            <p style="color: var(--alert-red); font-size: 0.9rem;">May 2025 - Aug 2025</p>
+                            <p>Conducted forensic imaging and metadata recovery for 15+ cases. Automated reporting processes using Python to reduce time by 30%.</p>
+                        </div>
+                        <div class="exp-row">
+                            <h3 style="color: #fff;">Cybersecurity Intern | Nuclear Fuel Complex <a href="https://www.linkedin.com/posts/sagar-tedlapu-346106239_nfc-datasecurity-networking-activity-7218167980445040640-_aXQ?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAADtIRmYBmn2_oYnSLh_VA906owh-5AtVCSw" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[Verify]</a></h3>
+                            <p style="color: var(--alert-red); font-size: 0.9rem;">May 2024 - June 2024</p>
+                            <p>Developed Data Exfiltration Detection System using Libpcap & MySQL. Improved anomaly detection accuracy by 25%.</p>
+                        </div>
+                    </div>
+
+                    <div class="h-card">
+                        <h2 class="h-title"><i class="fas fa-code-branch"></i> PROJECTS</h2>
+                        <ul style="list-style: none;">
+                            <li style="margin-bottom: 10px;"><strong>sujith-ship/DDOS-Detection-Script <a href="https://github.com/sujith-ship/DDOS-Detection-Script" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a>:</strong> Network flow analytics tool.</li>
+                            <li style="margin-bottom: 10px;"><strong>sujith-ship/Penetration-Testing-Toolkit <a href="https://github.com/sujith-ship/Penetration-Testing-Toolkit-" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a>:</strong> Modular scanning utilities.</li>
+                            <li style="margin-bottom: 10px;"><strong>sujith-ship/third-party-apps-finder <a href="https://github.com/sujith-ship/third-party-apps-finder" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a>:</strong> Automated Android app permission review.</li>
+                            <li style="margin-bottom: 10px;"><strong>sujith-ship/Data-Exfiltration-Detection-System <a href="https://github.com/sujith-ship/Data-Exfiltration-Detection-System" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a>:</strong> Real-time packet capture platform.</li>
+                            <li style="margin-bottom: 10px;"><strong>sujith-ship/IFSC-Code-Details-Fetcher-with-Filtering <a href="https://github.com/sujith-ship/IFSC-Code-Details-Fetcher-with-Filtering" class="content-link" style="font-size:0.8em; margin-left:10px;" target="_blank">[View Repo]</a>:</strong> Utility for filtering bank details.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="h-card" style="text-align: center; border-left-color: var(--alert-red);">
+                        <h2 class="h-title" style="justify-content: center; color: var(--alert-red);">CONTACT</h2>
+                        <p><a onclick="window.location.href='mailto:sujithsagar75@gmail.com'" class="content-link" style="color:inherit; cursor:pointer;">sujithsagar75@gmail.com</a> | +91 96403 07874</p>
+                        <p><a href="https://linkedin.com/in/sagar-tedlapu-346106239" target="_blank" style="color:inherit; text-decoration:none;">LinkedIn Profile</a></p>
+                    </div>
+                </div>
+            `;
+        };
+
+        /* --- Scroll Observer --- */
+        const observerOptions = {
+            root: null,
+            threshold: 0.1 
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && isAccessed) {
+                    const cmd = entry.target.getAttribute('data-cmd');
+                    if(cmd) {
+                        handleSectionActive(cmd);
+                    }
+                }
+            });
+        }, observerOptions);
+
+        window.addEventListener('scroll', () => {
+            // If user scrolls without clicking "Initialize", trigger fallback
+            if (!isAccessed && window.scrollY > 20) {
+                triggerFallbackMode();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                typeHero();
+                init3D();
+                const markers = document.querySelectorAll('.section-marker');
+                markers.forEach(m => observer.observe(m));
+            } catch(e) {
+                console.error("Critical Init Error:", e);
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (camera && renderer) {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            }
+        });
+
+    </script>
+</body>
+</html>
